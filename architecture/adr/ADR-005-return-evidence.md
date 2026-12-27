@@ -1,9 +1,9 @@
-# ADR-005: Return passages, not generated answers
+# ADR-005: Return passages and full pages, not generated answers
 
 | | |
 |---|---|
 | **Status** | Proposed |
-| **Date** | 2026-12-26 |
+| **Date** | 2026-12-26, revised 2026-12-27 for HLD v0.5 |
 | **Author** | Anonymous |
 | **Project issue** | Not created yet |
 | **Deciders** | To be named |
@@ -12,7 +12,7 @@
 
 ## Context
 
-The consumers are agents that already include a language model. The Hub could return an answer written by a second model, or the source passages. Our most damaging errors come from confident statements with no visible basis.
+The consumers are agents that already include a language model. The Hub could return an answer written by a second model, or the source passages. A confident statement with no visible basis is hard for an agent or engineer to check.
 
 ## Options
 
@@ -24,15 +24,25 @@ The consumers are agents that already include a language model. The Hub could re
 
 ## Decision and rationale
 
-Return passages. Each one includes page, commit, type, authority, state and last-verified date. The interface is read-only. No numeric confidence score is returned, because it would suggest a precision we can't support.
+Return passages from search, and the complete current page on request. Both carry page, commit, authority, state, scope and last-verified date. The interface is read-only.
+
+A passage helps an agent *find* knowledge. Before acting on a requirement or decision, the agent reads the whole page, because a passage can miss an exception. The page comes through the Hub's own endpoint, so a consumer without GitHub access gets the same context.
 
 ## Consequences
 
-- Conflicting pages are both returned and marked as disputed.
-- Missing knowledge produces no result, not a guess.
+- Search may return weak matches, or only one of two conflicting pages. The agent must judge whether the evidence answers the question and say so when it doesn't.
+- Any score returned is search relevance, not confidence.
+- Known conflicts are marked in the source page. Search doesn't detect them.
+- Page links back to GitHub serve traceability, not access. Published pages must be understandable without opening them.
 - Knowledge changes go through GitHub, never through the query interface.
 
 ## Follow-ups
 
-- Verify that metadata is returned with every passage.
+- Verify that labels are returned with every passage.
+- Choose the page-reading mechanism in the LLD. The Gateway's built-in connector doesn't offer it, and a temporary download link outside the Gateway isn't acceptable.
 - Set result-size limits and measure token use.
+
+## History
+
+- v0.5: added full-page reading through the Hub, and removed three promises that search doesn't keep.
+- v0.4: previous text in `archive/v0.4/adr`.

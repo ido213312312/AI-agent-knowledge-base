@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Proposed |
-| **Date** | 2026-12-26 |
+| **Date** | 2026-12-26, revised 2026-12-27 for HLD v0.5 |
 | **Author** | Anonymous |
 | **Project issue** | Not created yet |
 | **Deciders** | To be named |
@@ -24,14 +24,20 @@ Agents already have, or can be given, GitHub and AWS tools that show current cod
 
 ## Decision and rationale
 
-Store knowledge only. The test is: *does this change because someone decided it, or because a system ran?* A page explains why a ruleset exists and where version pins are set. GitHub supplies the current rule and version.
+Store knowledge only. The test is: *can an agent read this reliably from the system that owns it?* If so, the Hub links to it. If not, the Hub writes it down. A page explains why a ruleset exists and where version pins are set. GitHub supplies the current rule and version.
 
 ## Consequences
 
 - Pages point to where live details can be checked.
-- The steering file must explain when to use the Hub and when to use live tools.
-- Known code dependencies are the one exception, because they answer a cross-repository question no existing tool answers directly. See ADR-009.
+- The orientation text (ADR-008) explains when to use the Hub and when to use live tools.
+- An agent without access to the live system says which details it couldn't check.
+- What a release or decision has fixed may be described, with the release named. What moves, such as main, pins, settings and deployments, is only referenced. See ADR-009.
 
 ## Follow-ups
 
 - Validate that agents do switch to live tools for current details.
+
+## History
+
+- v0.5: the previous test ("did someone decide it, or did a system run?") failed its own example, because a ruleset setting is also a decision. The exception for extracted dependencies was removed.
+- v0.4: previous text in `archive/v0.4/adr`.
